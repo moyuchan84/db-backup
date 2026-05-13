@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: utility-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: utility-service
+  template:
+    metadata:
+      labels:
+        app: utility-service
+    spec:
+      containers:
+      - name: app
+        image: internal-registry.company.com/dbaas/utility-service:latest
+        ports:
+        - containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: utility-service
+spec:
+  selector:
+    app: utility-service
+  ports:
+  - protocol: TCP
+    port: 80
+    targetPort: 8080
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: utility-service-route
+spec:
+  parentRefs:
+  - name: internal-gateway
+    namespace: istio-system
+  rules:
+  - matches:
+    - path:
+        type: PathPrefix
+        value: /utility
+    backendRefs:
+    - name: utility-service
+      port: 80

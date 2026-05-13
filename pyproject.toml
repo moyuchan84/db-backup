@@ -1,0 +1,16 @@
+[project]
+name = "dbaas-backup"
+version = "0.1.0"
+description = "PostgreSQL Backup to S3 using Airflow"
+requires-python = ">=3.9"
+dependencies = [
+    "apache-airflow>=2.8.0",
+    "apache-airflow-providers-postgres",
+    "apache-airflow-providers-amazon",
+    "boto3",
+]
+
+[tool.uv]
+dev-dependencies = [
+    "pytest",
+]

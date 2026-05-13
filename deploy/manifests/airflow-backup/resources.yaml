@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: airflow-backup
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: airflow-backup
+  template:
+    metadata:
+      labels:
+        app: airflow-backup
+    spec:
+      containers:
+      - name: webserver
+        image: internal-registry.company.com/dbaas/airflow-backup:latest
+        command: ["airflow", "webserver"]
+        ports:
+        - containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: airflow-backup
+spec:
+  selector:
+    app: airflow-backup
+  ports:
+  - protocol: TCP
+    port: 80
+    targetPort: 8080
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: airflow-backup-route
+spec:
+  parentRefs:
+  - name: internal-gateway
+    namespace: istio-system
+  rules:
+  - matches:
+    - path:
+        type: PathPrefix
+        value: /backup
+    backendRefs:
+    - name: airflow-backup
+      port: 80

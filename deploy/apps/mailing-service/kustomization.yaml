@@ -1,0 +1,50 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+- ../../base
+
+nameLabels:
+  app: mailing-service
+
+images:
+- name: placeholder
+  newName: internal-registry.company.com/dbaas/mailing-service
+  newTag: latest
+
+patches:
+- target:
+    kind: Deployment
+    name: service-template
+  patch: |-
+    - op: replace
+      path: /metadata/name
+      value: mailing-service
+    - op: replace
+      path: /spec/selector/matchLabels/app
+      value: mailing-service
+    - op: replace
+      path: /spec/template/metadata/labels/app
+      value: mailing-service
+- target:
+    kind: Service
+    name: service-template
+  patch: |-
+    - op: replace
+      path: /metadata/name
+      value: mailing-service
+    - op: replace
+      path: /spec/selector/app
+      value: mailing-service
+- target:
+    kind: HTTPRoute
+    name: service-template-route
+  patch: |-
+    - op: replace
+      path: /metadata/name
+      value: mailing-service-route
+    - op: replace
+      path: /spec/rules/0/matches/0/path/value
+      value: /mail
+    - op: replace
+      path: /spec/rules/0/backendRefs/0/name
+      value: mailing-service

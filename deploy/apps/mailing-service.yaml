@@ -1,0 +1,20 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: mailing-service-app
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: 'https://github.com/company-org/gitops-configs.git'
+    targetRevision: HEAD
+    path: deploy/manifests/mailing-service
+  destination:
+    server: 'https://kubernetes.default.svc'
+    namespace: dbaas-tenant
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+    - CreateNamespace=true

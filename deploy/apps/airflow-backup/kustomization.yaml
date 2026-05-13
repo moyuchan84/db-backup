@@ -1,0 +1,50 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+- ../../base
+
+nameLabels:
+  app: airflow-backup
+
+images:
+- name: placeholder
+  newName: internal-registry.company.com/dbaas/airflow-backup
+  newTag: latest
+
+patches:
+- target:
+    kind: Deployment
+    name: service-template
+  patch: |-
+    - op: replace
+      path: /metadata/name
+      value: airflow-backup
+    - op: replace
+      path: /spec/selector/matchLabels/app
+      value: airflow-backup
+    - op: replace
+      path: /spec/template/metadata/labels/app
+      value: airflow-backup
+- target:
+    kind: Service
+    name: service-template
+  patch: |-
+    - op: replace
+      path: /metadata/name
+      value: airflow-backup
+    - op: replace
+      path: /spec/selector/app
+      value: airflow-backup
+- target:
+    kind: HTTPRoute
+    name: service-template-route
+  patch: |-
+    - op: replace
+      path: /metadata/name
+      value: airflow-backup-route
+    - op: replace
+      path: /spec/rules/0/matches/0/path/value
+      value: /backup
+    - op: replace
+      path: /spec/rules/0/backendRefs/0/name
+      value: airflow-backup
